@@ -66,13 +66,19 @@ node --env-file=.env scripts/backfill-stripe-payments.mjs
 
 # Actually write the backfill records (use carefully)
 node --env-file=.env scripts/backfill-stripe-payments.mjs --apply
+
+# Preview JWKS signing keys that cannot be decrypted with the current secret
+node --env-file=.env scripts/reset-jwks.mjs
+
+# Delete those stale keys so Better Auth creates a new signing key
+node --env-file=.env scripts/reset-jwks.mjs --apply
 ```
 
 ## Environment variables
 
 | Variable | Purpose |
 | --- | --- |
-| `BETTER_AUTH_SECRET` | Secret used by Better Auth to sign/verify auth data |
+| `BETTER_AUTH_SECRET` | Secret used by Better Auth to sign/verify auth data. Must be identical in every environment that shares the same database, because this secret encrypts the JWKS private keys. |
 | `BETTER_AUTH_URL` | Better Auth local base URL |
 | `NEXT_APP_URL` | Public app origin and JWT issuer/audience |
 | `BETTER_AUTH_DB_URL` | MongoDB connection string for Better Auth, bookings, and payments |
