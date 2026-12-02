@@ -1,5 +1,6 @@
 export const pageTitles: Record<string, string> = {
   "ads-approval": "Ads Approval",
+  "all-rentals": "All Rentals",
   "manage-ads": "Manage Ads",
   "manage-users": "Manage Users",
   "my-ads": "My Ads",

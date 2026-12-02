@@ -20,7 +20,7 @@ const overviewByRole: Record<string, OverviewConfig> = {
     description:
       "Here is what is happening across Markro today. Stay on top of users, ads, approvals, and payments from one place.",
     primaryAction: {
-      label: "Review pending ads",
+      label: "Manage all ads",
       href: "/dashboard/admin/manage-ads",
     },
     secondaryAction: {

@@ -29,19 +29,8 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { formatUsdPrice } from "@/lib/payment";
 
-type AdStatus = "pending" | "approved" | "rejected";
-
-type Ad = {
-  _id: string;
-  title: string;
-  description?: string;
-  price: number;
-  rentType?: "hour" | "day" | "week" | "month";
-  image: string;
-  status: AdStatus;
-  createdAt?: string;
-  updatedAt?: string;
-};
+import type { Ad, AdStatus } from "./ad-types";
+import EditAdDialog from "./EditAdDialog";
 
 const statusConfig: Record<
   AdStatus,
@@ -147,6 +136,13 @@ const AllAds = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [editingAd, setEditingAd] = useState<Ad | null>(null);
+
+  const handleAdUpdated = useCallback((updatedAd: Ad) => {
+    setAds((current) =>
+      current.map((ad) => (ad._id === updatedAd._id ? updatedAd : ad)),
+    );
+  }, []);
 
   const fetchAds = useCallback(
     async (signal?: AbortSignal) => {
@@ -162,7 +158,7 @@ const AllAds = () => {
         }
 
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/${sellerID}/ads`,
+          `${process.env.NEXT_PUBLIC_API_URL as string}/${sellerID}/ads`,
           {
             method: "GET",
             headers: {
@@ -339,6 +335,7 @@ const AllAds = () => {
                       size="icon-sm"
                       aria-label={`Edit ${ad.title}`}
                       title="Edit"
+                      onClick={() => setEditingAd(ad)}
                     >
                       <Pencil className="size-3.5" aria-hidden="true" />
                     </Button>
@@ -349,6 +346,15 @@ const AllAds = () => {
           </Table>
         )}
       </div>
+
+      <EditAdDialog
+        ad={editingAd}
+        open={editingAd !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditingAd(null);
+        }}
+        onUpdated={handleAdUpdated}
+      />
     </section>
   );
 };

@@ -8,7 +8,7 @@ const Page = () => {
           Manage Ads
         </h1>
         <p className="text-sm text-muted-foreground">
-          Review pending ads submitted by users.
+          Manage every ad submitted by users and update its review status.
         </p>
       </div>
 

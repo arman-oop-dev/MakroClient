@@ -1,6 +1,8 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import toast from "react-hot-toast";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 
 import { Button } from "@/components/ui/button";
@@ -150,20 +152,26 @@ const Registration = ({
       });
 
       if (error) {
-        setRegistrationError(getRegistrationErrorMessage(error));
+        const message = getRegistrationErrorMessage(error);
+        setRegistrationError(message);
+        toast.error(message);
         return;
       }
 
       if (data) {
+        toast.success("Account created successfully");
         onSuccess?.();
         router.push(redirectTo ?? `/dashboard/${role.toLowerCase()}`);
         router.refresh();
       } else {
         setRegistrationError("Registration failed. Please try again.");
+        toast.error("Registration failed. Please try again.");
       }
     } catch (error) {
       console.error("Unexpected signup error:", error);
-      setRegistrationError(getRegistrationErrorMessage(error));
+      const message = getRegistrationErrorMessage(error);
+      setRegistrationError(message);
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -190,7 +198,10 @@ const Registration = ({
         disabled={isSubmitting}
         dividerLabel="or register with email"
         onStart={() => setRegistrationError("")}
-        onError={setRegistrationError}
+        onError={(message) => {
+          setRegistrationError(message);
+          toast.error(message);
+        }}
       />
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
@@ -347,9 +358,16 @@ const Registration = ({
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          className="h-11 w-full text-base font-semibold hover:cursor-pointer"
+          className="h-11 w-full gap-2 text-base font-semibold hover:cursor-pointer"
         >
-          {isSubmitting ? "Registering..." : "Register"}
+          {isSubmitting ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              Creating account...
+            </>
+          ) : (
+            "Register"
+          )}
         </Button>
       </form>
 

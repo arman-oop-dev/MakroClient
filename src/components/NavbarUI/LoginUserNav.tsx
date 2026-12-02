@@ -1,9 +1,10 @@
 "use client";
 
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { LayoutDashboard, Loader2, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import toast from "react-hot-toast";
 
 import {
   NavigationMenu,
@@ -32,14 +33,26 @@ const LoginUserNavLink = ({ name, role }: userInfo) => {
     setIsSigningOut(true);
 
     try {
-      await authClient.signOut({
+      const { error } = await authClient.signOut({
         fetchOptions: {
           onSuccess: () => {
+            toast.success("Signed out successfully");
             router.replace("/");
             router.refresh();
           },
         },
       });
+
+      if (error) {
+        toast.error(error.message || "Failed to sign out. Please try again.");
+      }
+    } catch (error) {
+      console.error("Unexpected sign out error:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to sign out. Please try again.",
+      );
     } finally {
       setIsSigningOut(false);
     }
@@ -88,8 +101,20 @@ const LoginUserNavLink = ({ name, role }: userInfo) => {
                       onClick={handlerLogout}
                       className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 focus:bg-red-50 disabled:pointer-events-none disabled:opacity-60"
                     >
-                      <LogOut className="size-4" aria-hidden="true" />
-                      {isSigningOut ? "Logging out..." : "Logout"}
+                      {isSigningOut ? (
+                        <>
+                          <Loader2
+                            className="size-4 animate-spin"
+                            aria-hidden="true"
+                          />
+                          Logging out...
+                        </>
+                      ) : (
+                        <>
+                          <LogOut className="size-4" aria-hidden="true" />
+                          Logout
+                        </>
+                      )}
                     </button>
                   }
                 />

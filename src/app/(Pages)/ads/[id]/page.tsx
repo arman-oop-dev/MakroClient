@@ -5,12 +5,13 @@ import { headers } from "next/headers";
 import { notFound, unauthorized } from "next/navigation";
 import { Suspense } from "react";
 
+import AdDetailsSkeleton from "@/components/BrowseUI/AdDetailsSkeleton";
 import FavoriteButton from "@/components/BrowseUI/FavoriteButton";
 import { type BrowseAd } from "@/components/BrowseUI/ProductCard";
+import RentCheckoutButton from "@/components/BrowseUI/RentCheckoutButton";
+import ActionToast from "@/components/Feedback/ActionToast";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getApprovedAdById } from "@/lib/ads";
 import { auth } from "@/lib/auth";
 import { formatUsdPrice } from "@/lib/payment";
@@ -45,36 +46,6 @@ const getSellerName = (sellerID: BrowseAd["sellerID"]) =>
     ? sellerID.name.trim()
     : "Markro seller";
 
-const BreadcrumbSkeleton = () => (
-  <div className="mb-6 flex items-center gap-2">
-    <Skeleton className="h-4 w-14" />
-    <Skeleton className="size-3" />
-    <Skeleton className="h-4 w-20" />
-    <Skeleton className="size-3" />
-    <Skeleton className="h-4 w-24" />
-  </div>
-);
-
-const DetailsSkeleton = () => (
-  <div>
-    <BreadcrumbSkeleton />
-    <Card className="gap-0 overflow-hidden py-0">
-      <CardContent className="grid gap-8 px-4 py-5 sm:px-6 md:grid-cols-2 md:gap-12 lg:px-10 lg:py-8">
-        <Skeleton className="aspect-[4/3] w-full rounded-2xl sm:aspect-[16/10]" />
-        <div>
-          <Skeleton className="h-8 w-3/4" />
-          <Skeleton className="mt-3 h-4 w-32" />
-          <Skeleton className="mt-6 h-9 w-40" />
-          <Skeleton className="mt-6 h-4 w-full" />
-          <Skeleton className="mt-2 h-4 w-full" />
-          <Skeleton className="mt-2 h-4 w-2/3" />
-          <Skeleton className="mt-6 h-20 w-full rounded-2xl" />
-        </div>
-      </CardContent>
-    </Card>
-  </div>
-);
-
 const AdDetails = async ({
   params,
   searchParams,
@@ -104,13 +75,20 @@ const AdDetails = async ({
   return (
     <div>
       {checkoutMessage && (
-        <div className="mb-6 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          <CircleAlert
-            className="mt-0.5 size-4 shrink-0"
-            aria-hidden="true"
+        <>
+          <ActionToast
+            message={checkoutMessage}
+            type="error"
+            toastId={`checkout-${checkout}`}
           />
-          {checkoutMessage}
-        </div>
+          <div className="mb-6 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <CircleAlert
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            {checkoutMessage}
+          </div>
+        </>
       )}
 
       <nav
@@ -215,16 +193,9 @@ const AdDetails = async ({
 
             <form action="/api/buyer/rent-checkout" method="POST">
               <input type="hidden" name="adId" value={ad._id} />
-              <Button
-                type="submit"
-                size="lg"
-                className="mt-6 w-full justify-center bg-primary text-primary-foreground hover:bg-primary/90"
-              >
-                Rent
-                <span className="ml-1 font-semibold">
-                  {formatPrice(ad.price)}/{rentLabel}
-                </span>
-              </Button>
+              <RentCheckoutButton
+                priceLabel={`${formatPrice(ad.price)}/${rentLabel}`}
+              />
             </form>
           </div>
         </CardContent>
@@ -261,7 +232,7 @@ const AdDetailsPage = ({
   return (
     <main className="bg-background">
       <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-        <Suspense fallback={<DetailsSkeleton />}>
+        <Suspense fallback={<AdDetailsSkeleton />}>
           <AuthenticatedAdDetails params={params} searchParams={searchParams} />
         </Suspense>
       </div>

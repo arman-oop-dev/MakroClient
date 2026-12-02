@@ -49,6 +49,12 @@ export const menuItemByRole: Record<string, MenuItem[]> = {
       group: "Management",
     },
     {
+      name: "All Rentals",
+      url: "/dashboard/admin/all-rentals",
+      icon: CalendarCheck,
+      group: "Management",
+    },
+    {
       name: "Payment Management",
       url: "/dashboard/admin/payment-management",
       icon: CreditCard,

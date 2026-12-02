@@ -1,8 +1,10 @@
 "use client";
-import { authClient } from "@/lib/auth-client";
-
+import { Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import toast from "react-hot-toast";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+
+import { authClient } from "@/lib/auth-client";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -81,26 +83,31 @@ const SignIn = ({ onSuccess, redirectTo }: SignInProps) => {
       });
 
       if (error) {
-        setLoginError(error.message || "Sign in failed. Please try again.");
+        const message = error.message || "Sign in failed. Please try again.";
+        setLoginError(message);
+        toast.error(message);
         return;
       }
       if (data) {
         const role =
           (data.user as { role?: string } | undefined)?.role?.toLowerCase() ||
           "buyer";
+        toast.success("Signed in successfully");
         handleSuccess();
         router.push(redirectTo ?? `/dashboard/${role}`);
         router.refresh();
       } else {
         setLoginError("Sign in failed. Please try again.");
+        toast.error("Sign in failed. Please try again.");
       }
     } catch (error) {
       console.error("Unexpected sign in error:", error);
-      setLoginError(
+      const message =
         error instanceof Error
           ? error.message
-          : "Sign in failed. Please try again.",
-      );
+          : "Sign in failed. Please try again.";
+      setLoginError(message);
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -135,7 +142,10 @@ const SignIn = ({ onSuccess, redirectTo }: SignInProps) => {
         disabled={isSubmitting}
         dividerLabel="or sign in with email"
         onStart={() => setLoginError("")}
-        onError={setLoginError}
+        onError={(message) => {
+          setLoginError(message);
+          toast.error(message);
+        }}
       />
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
@@ -227,9 +237,16 @@ const SignIn = ({ onSuccess, redirectTo }: SignInProps) => {
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          className="h-11 w-full text-base font-semibold hover:cursor-pointer"
+          className="h-11 w-full gap-2 text-base font-semibold hover:cursor-pointer"
         >
-          {isSubmitting ? "Sign In..." : "Sign In"}
+          {isSubmitting ? (
+            <>
+              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              Signing in...
+            </>
+          ) : (
+            "Sign In"
+          )}
         </Button>
       </form>
 

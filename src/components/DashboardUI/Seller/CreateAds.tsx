@@ -129,7 +129,9 @@ const CreateAds = () => {
     setSubmitError("");
 
     if (!sellerID) {
-      setSubmitError("Unable to identify seller. Please sign in again.");
+      const message = "Unable to identify seller. Please sign in again.";
+      setSubmitError(message);
+      toast.error(message);
       return;
     }
 
@@ -250,11 +252,12 @@ const CreateAds = () => {
       toast.success("Thank you for submitting your ads.");
       router.refresh();
     } catch (error) {
-      setSubmitError(
+      const message =
         error instanceof Error
           ? error.message
-          : "Failed to create ad. Please try again.",
-      );
+          : "Failed to create ad. Please try again.";
+      setSubmitError(message);
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 
@@ -67,9 +68,13 @@ const GoogleAuthButton = ({
         disabled={disabled || isRedirecting}
         aria-busy={isRedirecting}
         onClick={() => void handleGoogleAuth()}
-        className="h-11 w-full text-base font-medium hover:cursor-pointer"
+        className="h-11 w-full gap-2 text-base font-medium hover:cursor-pointer"
       >
-        <FcGoogle className="size-5 shrink-0" aria-hidden="true" />
+        {isRedirecting ? (
+          <Loader2 className="size-5 shrink-0 animate-spin" aria-hidden="true" />
+        ) : (
+          <FcGoogle className="size-5 shrink-0" aria-hidden="true" />
+        )}
         {isRedirecting ? "Redirecting to Google..." : "Continue with Google"}
       </Button>
 

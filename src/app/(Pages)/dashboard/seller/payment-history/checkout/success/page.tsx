@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import ActionToast from "@/components/Feedback/ActionToast";
 import {
   Card,
   CardContent,
@@ -51,6 +52,11 @@ const StatusCard = ({
 
   return (
     <section className="mx-auto max-w-xl">
+      <ActionToast
+        message={title}
+        type={success ? "success" : "error"}
+        toastId={`seller-checkout-status-${title}`}
+      />
       <Card className="text-center">
         <CardHeader className="space-y-4">
           <div

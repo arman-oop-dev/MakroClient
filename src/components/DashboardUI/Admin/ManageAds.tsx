@@ -280,15 +280,11 @@ const ManageAds = () => {
           throw new Error("Unexpected response from the server.");
         }
 
-        if (nextStatus === "pending") {
-          setAds((current) =>
-            current.map((item) =>
-              item._id === adID ? { ...item, status: nextStatus } : item,
-            ),
-          );
-        } else {
-          setAds((current) => current.filter((item) => item._id !== adID));
-        }
+        setAds((current) =>
+          current.map((item) =>
+            item._id === adID ? { ...item, status: nextStatus } : item,
+          ),
+        );
 
         setSelectedStatuses((current) => {
           const next = { ...current };
@@ -316,10 +312,10 @@ const ManageAds = () => {
       <div className="rounded-2xl border border-dashed bg-card/50 p-10 text-center">
         <AlertCircle className="mx-auto size-6 text-muted-foreground" />
         <p className="mt-3 text-sm font-medium text-foreground">
-          Sign in to review ads
+          Sign in to manage ads
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Pending ads will appear here once you are signed in as an admin.
+          All ads will appear here once you are signed in as an admin.
         </p>
       </div>
     );
@@ -331,10 +327,10 @@ const ManageAds = () => {
         <div className="flex items-center justify-between gap-3 border-b p-4">
           <div>
             <h2 className="text-base font-semibold tracking-tight text-foreground">
-              Pending ads
+              All ads
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Ads submitted by users and waiting for review.
+              Every ad submitted by users, with the current review status.
             </p>
           </div>
 
@@ -384,10 +380,10 @@ const ManageAds = () => {
               <Inbox className="size-6 text-muted-foreground" aria-hidden />
             </div>
             <p className="mt-4 text-sm font-semibold text-foreground">
-              No pending ads
+              No ads yet
             </p>
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-              New submissions from sellers will show up here.
+              Ads created by sellers will show up here.
             </p>
           </div>
         ) : (
